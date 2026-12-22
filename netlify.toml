@@ -1,0 +1,7 @@
+[build]
+  publish = "build"
+  command = "pnpm build"
+  ignore = "exit 0"
+
+[build.environment]
+  NODE_VERSION = "24"

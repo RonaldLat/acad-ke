@@ -19,10 +19,13 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
 		"deploy:vercel": "vercel deploy --prod",
-		"deploy:vercel:preview": "vercel deploy"
+		"deploy:vercel:preview": "vercel deploy",
+		"deploy:netlify": "pnpm dlx netlify-cli deploy --prod --build",
+		"deploy:netlify:preview": "pnpm dlx netlify-cli deploy --build"
 	},
 	"devDependencies": {
 		"@neondatabase/serverless": "^1.2.1",
+		"@sveltejs/adapter-netlify": "^7.1.1",
 		"@sveltejs/adapter-vercel": "^7.0.3",
 		"@sveltejs/enhanced-img": "^1.0.1",
 		"@sveltejs/kit": "^3.3.0",

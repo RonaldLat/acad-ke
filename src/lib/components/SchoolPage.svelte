@@ -433,20 +433,20 @@
 
 		<!-- ═══ STATS STRIP ═══ -->
 		<section aria-label="School highlights" class="relative z-10 mx-auto -mt-10 max-w-6xl px-4 sm:px-6">
-			<div class="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xl shadow-slate-900/8 sm:p-6 lg:grid-cols-4 lg:gap-6">
+			<div class="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xl shadow-slate-900/8 sm:gap-3 sm:p-6 lg:grid-cols-4 lg:gap-6">
 				{#each school.content.stats as stat, i}
 					<div
 						{@attach reveal({ delay: i * 50 })}
-						class="flex items-center gap-3 rounded-xl bg-brand-50/70 p-3 sm:p-3.5"
+						class="flex flex-col items-start gap-2.5 rounded-xl bg-brand-50/70 p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-3.5"
 					>
-						<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-900 text-accent-on-brand">
+						<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-900 text-accent-on-brand sm:h-11 sm:w-11">
 							<SchoolIcon name={stat.icon} class="h-5 w-5" />
 						</div>
 						<div class="min-w-0">
-							<div class="text-lg font-extrabold tracking-tight text-brand-900 sm:text-xl">
+							<div class="text-base leading-tight font-extrabold tracking-tight text-brand-900 sm:text-xl">
 								{stat.value}
 							</div>
-							<div class="truncate text-xs font-medium text-slate-600 sm:text-sm">
+							<div class="mt-0.5 text-xs leading-snug font-medium text-slate-600 sm:text-sm">
 								{stat.label}
 							</div>
 						</div>
