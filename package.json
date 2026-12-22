@@ -20,8 +20,8 @@
 		"db:studio": "drizzle-kit studio",
 		"deploy:vercel": "vercel deploy --prod",
 		"deploy:vercel:preview": "vercel deploy",
-		"deploy:netlify": "pnpm dlx netlify-cli deploy --prod --build",
-		"deploy:netlify:preview": "pnpm dlx netlify-cli deploy --build"
+		"deploy:netlify": "netlify deploy --prod --build",
+		"deploy:netlify:preview": "netlify deploy --build"
 	},
 	"devDependencies": {
 		"@neondatabase/serverless": "^1.2.1",

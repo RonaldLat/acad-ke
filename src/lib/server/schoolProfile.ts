@@ -85,7 +85,11 @@ const DEFAULT_ROW = {
 function cleanSchoolCopy(value: string | null | undefined, fallback: string): string {
 	const trimmed = value?.trim();
 	if (!trimmed) return fallback;
-	if (/delivered fast|order directly from|genuine service & fast inquiry|browse offerings, delivery details/i.test(trimmed)) {
+	if (
+		/delivered fast|order directly from|genuine service & fast inquiry|quality service & fast orders|browse offerings, delivery details|view offerings, delivery options/i.test(
+			trimmed
+		)
+	) {
 		return fallback;
 	}
 	return trimmed;
