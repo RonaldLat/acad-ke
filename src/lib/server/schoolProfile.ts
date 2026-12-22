@@ -156,7 +156,7 @@ const CACHE_TTL_MS = 60_000;
 let cachedActive: { value: ActiveSchool; expiresAt: number } | null = null;
 const slugCache = new Map<string, { value: ActiveSchool | null; expiresAt: number }>();
 
-const SELECT_FIELDS = {
+const BASE_SELECT_FIELDS = {
 	id: businessProfile.id,
 	slug: businessProfile.slug,
 	name: businessProfile.name,
@@ -174,7 +174,6 @@ const SELECT_FIELDS = {
 	heroHeading: businessProfile.heroHeading,
 	heroSubtext: businessProfile.heroSubtext,
 	niche: businessProfile.niche,
-	subNiche: businessProfile.subNiche,
 	reviewsCount: businessProfile.reviewsCount,
 	rating: businessProfile.rating,
 	googleMapsUrl: businessProfile.googleMapsUrl,
@@ -183,6 +182,37 @@ const SELECT_FIELDS = {
 	createdAt: businessProfile.createdAt,
 	updatedAt: businessProfile.updatedAt
 };
+
+const SELECT_FIELDS = {
+	...BASE_SELECT_FIELDS,
+	subNiche: businessProfile.subNiche
+};
+
+let subNicheColumnMissingUntil = 0;
+
+function isMissingSubNicheError(err: unknown): boolean {
+	const text = err instanceof Error ? `${err.message} ${String((err as { cause?: unknown }).cause ?? '')}` : String(err);
+	return text.includes('sub_niche') && (text.includes('does not exist') || text.includes('42703'));
+}
+
+async function queryProfiles(
+	build: (fields: typeof SELECT_FIELDS | typeof BASE_SELECT_FIELDS) => Promise<Array<Partial<BusinessRow> & { id: number; slug: string; name: string }>>
+): Promise<BusinessRow[]> {
+	const now = Date.now();
+	const tryWithSubNiche = now >= subNicheColumnMissingUntil;
+	if (tryWithSubNiche) {
+		try {
+			const rows = await build(SELECT_FIELDS);
+			return rows as BusinessRow[];
+		} catch (err) {
+			if (!isMissingSubNicheError(err)) throw err;
+			// Cache fallback for 5 minutes so unmigrated production DBs don't spam error logs
+			subNicheColumnMissingUntil = now + 5 * 60_000;
+		}
+	}
+	const fallbackRows = await build(BASE_SELECT_FIELDS);
+	return fallbackRows.map((r) => ({ ...r, subNiche: null })) as BusinessRow[];
+}
 
 function isConfiguredDatabase(): boolean {
 	const url = process.env.DATABASE_URL ?? '';
@@ -200,11 +230,13 @@ export async function getActiveSchoolProfile(): Promise<ActiveSchool> {
 	}
 
 	try {
-		const [active] = await db
-			.select(SELECT_FIELDS)
-			.from(businessProfile)
-			.where(and(eq(businessProfile.isActive, true), eq(businessProfile.niche, 'Education')))
-			.limit(1);
+		const [active] = await queryProfiles((fields) =>
+			db
+				.select(fields)
+				.from(businessProfile)
+				.where(and(eq(businessProfile.isActive, true), eq(businessProfile.niche, 'Education')))
+				.limit(1)
+		);
 
 		if (active) {
 			const mapped = mapRow(active);
@@ -212,12 +244,14 @@ export async function getActiveSchoolProfile(): Promise<ActiveSchool> {
 			return mapped;
 		}
 
-		const [first] = await db
-			.select(SELECT_FIELDS)
-			.from(businessProfile)
-			.where(eq(businessProfile.niche, 'Education'))
-			.orderBy(asc(businessProfile.id))
-			.limit(1);
+		const [first] = await queryProfiles((fields) =>
+			db
+				.select(fields)
+				.from(businessProfile)
+				.where(eq(businessProfile.niche, 'Education'))
+				.orderBy(asc(businessProfile.id))
+				.limit(1)
+		);
 
 		if (first) {
 			const mapped = mapRow(first);
@@ -246,11 +280,13 @@ export async function getSchoolBySlug(slug: string): Promise<ActiveSchool | null
 	}
 
 	try {
-		const [row] = await db
-			.select(SELECT_FIELDS)
-			.from(businessProfile)
-			.where(eq(businessProfile.slug, normalized))
-			.limit(1);
+		const [row] = await queryProfiles((fields) =>
+			db
+				.select(fields)
+				.from(businessProfile)
+				.where(eq(businessProfile.slug, normalized))
+				.limit(1)
+		);
 
 		const mapped = row ? mapRow(row) : null;
 		slugCache.set(normalized, { value: mapped, expiresAt: now + CACHE_TTL_MS });
