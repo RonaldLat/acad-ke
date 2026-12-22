@@ -7,6 +7,7 @@
 	import GalleryDialog from '#lib/components/ui/dialog/GalleryDialog.svelte';
 	import GalleryTabs from '#lib/components/ui/tabs/GalleryTabs.svelte';
 	import TermRadioGroup from '#lib/components/ui/radio-group/TermRadioGroup.svelte';
+	import MobileMenuSheet from '#lib/components/ui/sheet/MobileMenuSheet.svelte';
 	import {
 		buildPresetStyleVars,
 		buildWhatsappHref,
@@ -207,7 +208,7 @@
 	<meta name="theme-color" content={school.preset.brand900} />
 </svelte:head>
 
-<div class="school-theme min-h-screen pb-20 md:pb-0" style={presetStyle}>
+<div class="school-theme min-h-screen pb-14 md:pb-0" style={presetStyle}>
 	<!-- Skip link -->
 	<a
 		href="#main-content"
@@ -222,11 +223,11 @@
 			? 'bg-brand-950/95 shadow-lg backdrop-blur-md'
 			: 'bg-gradient-to-b from-black/55 via-black/25 to-transparent'}"
 	>
-		<div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:py-3.5">
+		<div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3 lg:py-3.5">
 			<a
 				href="#top"
 				aria-label="{school.name} home"
-				class="flex min-w-0 items-center gap-2.5 text-white transition hover:opacity-95"
+				class="flex min-w-0 items-center gap-2 text-white transition hover:opacity-95 sm:gap-2.5"
 			>
 				<SchoolCrest
 					initials={school.initials}
@@ -264,67 +265,20 @@
 					<SchoolIcon name="arrow-right" class="h-4 w-4" />
 				</a>
 
-				<button
-					type="button"
-					onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
-					aria-expanded={mobileMenuOpen}
-					aria-controls="mobile-nav"
-					aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-					class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 md:hidden"
-				>
-					<SchoolIcon name={mobileMenuOpen ? 'x' : 'menu'} class="h-5 w-5" />
-				</button>
+				<MobileMenuSheet
+					bind:open={mobileMenuOpen}
+					schoolName={school.name}
+					initials={school.initials}
+					logoUrl={school.logoUrl}
+					location={school.location}
+					phone={school.phone}
+					whatsappHref={defaultWaHref}
+					rating={school.rating}
+					hasStrongReviews={school.hasStrongReviews}
+					{navLinks}
+				/>
 			</div>
 		</div>
-
-		{#if mobileMenuOpen}
-			<nav
-				id="mobile-nav"
-				aria-label="Mobile navigation"
-				class="border-t border-white/10 bg-brand-950/98 px-4 pt-3 pb-5 shadow-2xl backdrop-blur-md md:hidden"
-			>
-				<div class="mb-3 flex items-center justify-between border-b border-white/10 pb-3 text-xs text-white/75">
-					<span class="truncate pr-3 font-medium">{school.location}</span>
-					{#if school.hasStrongReviews && school.rating}
-						<span class="inline-flex shrink-0 items-center gap-1 font-semibold text-accent-on-brand">
-							<SchoolIcon name="star" class="h-3.5 w-3.5" />
-							{school.rating.toFixed(1)}
-						</span>
-					{/if}
-				</div>
-				<div class="flex flex-col gap-1">
-					{#each navLinks as link}
-						<a
-							href={link.href}
-							onclick={() => (mobileMenuOpen = false)}
-							class="rounded-xl px-4 py-3 text-base font-medium text-white/90 transition hover:bg-white/10 hover:text-white"
-						>
-							{link.label}
-						</a>
-					{/each}
-				</div>
-				<div class="mt-4 grid grid-cols-2 gap-2.5">
-					<a
-						href={formatTelHref(school.phone)}
-						onclick={() => (mobileMenuOpen = false)}
-						class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/20 px-3 text-sm font-semibold text-white"
-					>
-						<SchoolIcon name="phone" class="h-4 w-4" />
-						<span>Call</span>
-					</a>
-					<a
-						href={defaultWaHref}
-						target="_blank"
-						rel="noopener noreferrer"
-						onclick={() => (mobileMenuOpen = false)}
-						class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white"
-					>
-						<SchoolIcon name="message-circle" class="h-4 w-4" />
-						<span>WhatsApp</span>
-					</a>
-				</div>
-			</nav>
-		{/if}
 	</header>
 
 	<main id="main-content">
@@ -366,21 +320,6 @@
 								<span>{school.rating.toFixed(1)}</span>
 								<span class="text-white/75">({school.reviewsCount} Google reviews)</span>
 							</a>
-						{:else if school.googleMapsUrl}
-							<a
-								href={school.googleMapsUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-black/50"
-							>
-								<SchoolIcon name="map-pin" class="h-3.5 w-3.5 text-accent-on-brand" />
-								<span>Verified on Google Maps</span>
-							</a>
-						{:else}
-							<span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-								<SchoolIcon name="check-circle" class="h-3.5 w-3.5 text-emerald-300" />
-								<span>Now Enrolling · {school.shortLocation}</span>
-							</span>
 						{/if}
 					</div>
 
@@ -1184,30 +1123,30 @@
 	<!-- ═══ MOBILE STICKY QUICK-ACTION BAR ═══ -->
 	<nav
 		aria-label="Quick contact actions"
-		class="fixed right-0 bottom-0 left-0 z-40 grid grid-cols-3 border-t border-slate-200 bg-white/95 p-2 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] backdrop-blur-md md:hidden"
-		style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));"
+		class="fixed right-0 bottom-0 left-0 z-40 grid grid-cols-3 gap-1.5 border-t border-slate-200 bg-white/95 px-2 py-1.5 shadow-[0_-4px_18px_rgba(15,23,42,0.08)] backdrop-blur-md md:hidden"
+		style="padding-bottom: max(0.375rem, env(safe-area-inset-bottom));"
 	>
 		<a
 			href={formatTelHref(school.phone)}
-			class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold text-slate-800 active:bg-slate-100"
+			class="flex h-10 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-slate-800 active:bg-slate-100"
 		>
-			<SchoolIcon name="phone" class="h-4.5 w-4.5 text-brand-900" />
+			<SchoolIcon name="phone" class="h-4 w-4 text-brand-900" />
 			<span>Call</span>
 		</a>
 		<a
 			href={defaultWaHref}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl bg-emerald-600 text-xs font-bold text-white shadow-sm active:bg-emerald-700"
+			class="flex h-10 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 text-xs font-bold text-white shadow-xs active:bg-emerald-700"
 		>
-			<SchoolIcon name="message-circle" class="h-4.5 w-4.5" />
+			<SchoolIcon name="message-circle" class="h-4 w-4" />
 			<span>WhatsApp</span>
 		</a>
 		<a
 			href="#admissions"
-			class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold text-slate-800 active:bg-slate-100"
+			class="flex h-10 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-slate-800 active:bg-slate-100"
 		>
-			<SchoolIcon name="graduation-cap" class="h-4.5 w-4.5 text-accent-dark" />
+			<SchoolIcon name="graduation-cap" class="h-4 w-4 text-accent-dark" />
 			<span>Apply</span>
 		</a>
 	</nav>
