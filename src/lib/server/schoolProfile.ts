@@ -6,6 +6,7 @@ import {
 	deriveSchoolEmail,
 	deriveWhatsappDigits,
 	detectSchoolTier,
+	extractAreaFromNotes,
 	extractCategoryFromNotes,
 	extractShortLocation,
 	getSchoolPreset,
@@ -28,6 +29,7 @@ export interface ActiveSchool {
 	tagline: string;
 	description: string;
 	location: string;
+	area: string;
 	shortLocation: string;
 	phone: string;
 	whatsapp: string;
@@ -99,7 +101,9 @@ function mapRow(row: BusinessRow, isDemoDefault = false): ActiveSchool {
 	const name = row.name?.trim() || DEFAULT_ROW.name;
 	const slug = row.slug?.trim() || DEFAULT_ROW.slug;
 	const location = row.location?.trim() || 'Nairobi, Kenya';
-	const shortLocation = extractShortLocation(location);
+	const noteArea = extractAreaFromNotes(row.notes);
+	const shortLocation = extractShortLocation(location, row.notes);
+	const area = noteArea || shortLocation;
 	const tier = detectSchoolTier({
 		name,
 		subNiche: row.subNiche,
@@ -107,7 +111,7 @@ function mapRow(row: BusinessRow, isDemoDefault = false): ActiveSchool {
 		tagline: row.tagline,
 		description: row.description
 	});
-	const content = getSchoolTierContent(tier, name, location);
+	const content = getSchoolTierContent(tier, name, shortLocation);
 	const preset = getSchoolPreset(slug, tier);
 
 	const phone = row.phone?.trim() || DEFAULT_ROW.phone;
@@ -136,6 +140,7 @@ function mapRow(row: BusinessRow, isDemoDefault = false): ActiveSchool {
 		tagline: cleanSchoolCopy(row.tagline, content.defaultTagline),
 		description: cleanSchoolCopy(row.description, content.defaultDescription),
 		location,
+		area,
 		shortLocation,
 		phone,
 		whatsapp,

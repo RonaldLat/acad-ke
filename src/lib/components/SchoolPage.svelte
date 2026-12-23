@@ -316,7 +316,7 @@
 							{school.categoryLabel}
 						</span>
 
-						{#if school.hasStrongReviews && school.rating}
+						{#if school.rating && school.reviewsCount >= 3}
 							<a
 								href={school.googleMapsUrl ?? '#contact'}
 								target={school.googleMapsUrl ? '_blank' : undefined}
@@ -326,6 +326,16 @@
 								<SchoolIcon name="star" class="h-3.5 w-3.5 text-amber-400" />
 								<span>{school.rating.toFixed(1)}</span>
 								<span class="text-white/75">({school.reviewsCount} Google reviews)</span>
+							</a>
+						{:else if school.googleMapsUrl}
+							<a
+								href={school.googleMapsUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-black/50"
+							>
+								<SchoolIcon name="map-pin" class="h-3.5 w-3.5 text-accent-on-brand" />
+								<span>{school.shortLocation}</span>
 							</a>
 						{/if}
 					</div>
@@ -344,7 +354,29 @@
 						{school.heroSubtext}
 					</p>
 
-					<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+					<div class="mt-5 flex flex-wrap items-center gap-2 text-xs font-medium text-white/85 sm:text-sm">
+						<span class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/25 px-3 py-1.5 backdrop-blur-xs">
+							<SchoolIcon name="map-pin" class="h-3.5 w-3.5 shrink-0 text-accent-on-brand" />
+							<span>{school.shortLocation}</span>
+						</span>
+						<span class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/25 px-3 py-1.5 backdrop-blur-xs">
+							<SchoolIcon name="clock" class="h-3.5 w-3.5 shrink-0 text-accent-on-brand" />
+							<span>{school.hours}</span>
+						</span>
+						{#if school.googleMapsUrl}
+							<a
+								href={school.googleMapsUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/25 px-3 py-1.5 text-white/90 backdrop-blur-xs transition hover:bg-white/15"
+							>
+								<SchoolIcon name="external-link" class="h-3.5 w-3.5 shrink-0 text-accent-on-brand" />
+								<span>Directions</span>
+							</a>
+						{/if}
+					</div>
+
+					<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
 						<a
 							href="#admissions"
 							class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/20 transition hover:brightness-105 sm:text-base"
@@ -361,17 +393,6 @@
 							<SchoolIcon name="message-circle" class="h-4 w-4 text-emerald-300" />
 							<span>Chat on WhatsApp</span>
 						</a>
-					</div>
-
-					<div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-white/80 sm:text-sm">
-						<span class="inline-flex items-center gap-1.5">
-							<SchoolIcon name="map-pin" class="h-4 w-4 text-accent-on-brand" />
-							{school.location}
-						</span>
-						<span class="inline-flex items-center gap-1.5">
-							<SchoolIcon name="clock" class="h-4 w-4 text-accent-on-brand" />
-							{school.hours}
-						</span>
 					</div>
 				</div>
 			</div>

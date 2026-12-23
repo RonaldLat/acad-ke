@@ -301,14 +301,24 @@ export function extractCategoryFromNotes(notes: string | null | undefined): stri
 	return match?.[1]?.trim() ?? '';
 }
 
-export function extractShortLocation(location: string | null | undefined): string {
+export function extractAreaFromNotes(notes: string | null | undefined): string {
+	if (!notes) return '';
+	const match = notes.match(/Area:\s*([^•|]+)/i);
+	return match?.[1]?.replace(/\bConstituency\b/gi, '').trim() ?? '';
+}
+
+export function extractShortLocation(location: string | null | undefined, notes?: string | null): string {
 	const raw = (location ?? '').trim();
-	if (!raw) return 'Nairobi';
-	const first = raw
-		.split(',')[0]
-		.replace(/\bKenya\b/gi, '')
-		.trim();
-	return first || 'Nairobi';
+	const noteArea = extractAreaFromNotes(notes);
+	const city =
+		raw
+			.split(',')[0]
+			.replace(/\bKenya\b/gi, '')
+			.trim() || 'Nairobi';
+	if (noteArea && !city.toLowerCase().includes(noteArea.toLowerCase())) {
+		return `${noteArea}, ${city}`;
+	}
+	return city;
 }
 
 export function detectSchoolTier(input: {
