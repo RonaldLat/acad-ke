@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { flip } from 'svelte/animate';
+	import { fade, scale } from 'svelte/transition';
 	import { enhance } from '$app/forms';
 	import { reveal } from '#lib/actions/reveal.ts';
 	import SchoolCrest from '#lib/components/SchoolCrest.svelte';
@@ -83,13 +85,17 @@
 			: school.content.gallery.filter((g) => g.tag === galleryFilter)
 	);
 
-	const navLinks = [
+	const isCampusTier = $derived(
+		school.content.tier === 'international' || school.content.tier === 'training'
+	);
+
+	const navLinks = $derived([
 		{ href: '#about', label: 'About' },
 		{ href: '#programs', label: 'Programs' },
-		{ href: '#campus', label: 'Campus' },
+		{ href: '#campus', label: isCampusTier ? 'Campus' : 'Facilities' },
 		{ href: '#admissions', label: 'Admissions' },
 		{ href: '#contact', label: 'Contact' }
-	];
+	]);
 
 	function openGalleryModal(index: number) {
 		activeSlideIndex = index;
@@ -227,7 +233,8 @@
 			<a
 				href="#top"
 				aria-label="{school.name} home"
-				class="flex min-w-0 items-center gap-2 text-white transition hover:opacity-95 sm:gap-2.5"
+				title={school.name}
+				class="flex min-w-0 flex-1 items-center gap-2 text-white transition hover:opacity-95 sm:gap-2.5"
 			>
 				<SchoolCrest
 					initials={school.initials}
@@ -235,8 +242,8 @@
 					schoolName={school.name}
 					size="sm"
 				/>
-				<div class="min-w-0">
-					<div class="truncate text-sm font-bold tracking-tight sm:text-base">
+				<div class="min-w-0 flex-1">
+					<div class="line-clamp-2 text-[clamp(0.78rem,3.2vw,0.95rem)] leading-tight font-bold tracking-tight md:truncate md:text-base">
 						{school.name}
 					</div>
 					<div class="hidden truncate text-[11px] font-medium text-white/75 sm:block">
@@ -256,7 +263,7 @@
 				{/each}
 			</nav>
 
-			<div class="flex items-center gap-2">
+			<div class="flex shrink-0 items-center gap-2">
 				<a
 					href="#admissions"
 					class="hidden items-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 md:inline-flex"
@@ -525,7 +532,7 @@
 				<div class="max-w-2xl">
 					<span class="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-accent-dark uppercase">
 						<span class="h-0.5 w-6 rounded-full bg-accent"></span>
-						Campus Life
+						{isCampusTier ? 'Campus Life' : 'School Facilities'}
 					</span>
 					<h2 class="mt-3 text-3xl font-bold text-brand-900 sm:text-4xl">
 						Spaces Built for Learning & Joy
@@ -539,8 +546,10 @@
 					<button
 						type="button"
 						onclick={() => openGalleryModal(idx)}
-						{@attach reveal({ delay: (idx % 3) * 50 })}
-						class="group relative cursor-pointer overflow-hidden rounded-2xl bg-brand-950 text-left shadow-sm ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-xl"
+						animate:flip={{ duration: 280 }}
+						in:scale={{ start: 0.96, duration: 220 }}
+						out:fade={{ duration: 140 }}
+						class="group relative cursor-pointer overflow-hidden rounded-2xl bg-brand-950 text-left shadow-sm ring-1 ring-slate-900/5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
 					>
 						<div class="aspect-[4/3] w-full overflow-hidden">
 							<img
@@ -988,7 +997,7 @@
 							Get in Touch with {school.name}
 						</h2>
 						<p class="mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
-							Our admissions office is happy to walk you through term dates, bus routes, fee schedules, and campus tour times.
+							Our admissions office is happy to walk you through term dates, bus routes, fee schedules, and {isCampusTier ? 'campus' : 'school'} tour times.
 						</p>
 
 						<div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1042,7 +1051,9 @@
 							<div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-white">
 								<SchoolIcon name="map-pin" class="h-6 w-6" />
 							</div>
-							<h3 class="mt-5 text-xl font-bold text-white">Campus Location</h3>
+							<h3 class="mt-5 text-xl font-bold text-white">
+								{isCampusTier ? 'Campus Location' : 'School Location'}
+							</h3>
 							<p class="mt-2 text-base font-medium text-white/90">{school.location}</p>
 							{#if school.hasStrongReviews && school.rating}
 								<div class="mt-4 inline-flex items-center gap-2 rounded-full bg-black/25 px-3.5 py-1.5 text-sm font-semibold text-white">
@@ -1053,7 +1064,7 @@
 							{:else}
 								<div class="mt-4 inline-flex items-center gap-2 rounded-full bg-black/25 px-3.5 py-1.5 text-sm font-semibold text-white">
 									<SchoolIcon name="calendar" class="h-4 w-4 text-accent-on-brand" />
-									<span>Weekday Campus Tours Available</span>
+									<span>{isCampusTier ? 'Weekday Campus Tours Available' : 'Weekday School Tours Available'}</span>
 								</div>
 							{/if}
 						</div>

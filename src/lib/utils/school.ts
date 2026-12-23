@@ -414,10 +414,10 @@ export function buildPresetStyleVars(preset: SchoolPreset): string {
 const SHARED_GALLERY: GalleryItem[] = [
 	{
 		src: '/images/hero-campus.webp',
-		alt: 'Kenyan students walking along a green sunlit school campus',
+		alt: 'Kenyan students walking along green sunlit school grounds',
 		title: 'Main School Compound',
 		caption: 'Safe, leafy grounds designed for focused learning and joyful breaks.',
-		tag: 'Campus'
+		tag: 'Grounds'
 	},
 	{
 		src: '/images/academics-classroom.webp',
@@ -737,7 +737,7 @@ export function getSchoolTierContent(
 					a: 'Yes! Share your learner’s KPSEA results slip or Grade 6 school report using the inquiry form or WhatsApp button and we will confirm available slots.'
 				},
 				{
-					q: 'Are science and ICT labs available on campus?',
+					q: 'Are science and ICT labs available at school?',
 					a: 'Yes — Junior School learners attend weekly practical sessions in integrated science and digital literacy.'
 				},
 				{
@@ -1248,7 +1248,7 @@ export function getSchoolTierContent(
 			}
 		],
 		admissionSteps: [
-			{ step: '01', title: 'Book a Campus Tour', desc: 'Visit our classrooms, meet the teachers, and ask anything about daily life.' },
+			{ step: '01', title: 'Book a School Tour', desc: 'Visit our classrooms, meet the teachers, and ask anything about daily life.' },
 			{ step: '02', title: 'Placement Assessment', desc: 'Submit birth certificate & recent report form for a friendly grade-level check.' },
 			{ step: '03', title: 'Welcome Aboard', desc: 'Receive your admission pack, uniform guide, transport route, and M-Pesa fee details.' }
 		],
@@ -1294,7 +1294,7 @@ export function getSchoolTierContent(
 			},
 			{
 				q: 'Do you provide school transport and hot lunch?',
-				a: 'Yes. We run safe morning and afternoon bus routes serving neighborhoods around ' + area + ', and serve freshly prepared hot meals on campus daily.'
+				a: 'Yes. We run safe morning and afternoon bus routes serving neighborhoods around ' + area + ', and serve freshly prepared hot meals at school daily.'
 			},
 			{
 				q: 'How can I pay school fees?',

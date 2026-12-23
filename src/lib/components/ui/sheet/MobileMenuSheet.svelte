@@ -52,9 +52,9 @@
 		>
 			<!-- Header -->
 			<div class="flex items-center justify-between gap-2.5 border-b border-white/10 px-4 py-3">
-				<div class="flex min-w-0 items-center gap-2.5">
+				<div class="flex min-w-0 flex-1 items-center gap-2.5">
 					<SchoolCrest {initials} {logoUrl} {schoolName} size="sm" />
-					<Dialog.Title class="truncate text-sm font-bold text-white">
+					<Dialog.Title class="line-clamp-2 text-[13px] leading-tight font-bold text-white">
 						{schoolName}
 					</Dialog.Title>
 				</div>
